@@ -16,7 +16,7 @@
 - セマフォによる並行数制限の考慮漏れ
 
 **回避方法**:
-1. 内部処理は非同期、外部APIは同期（`asyncio.run`でラップ）を徹底
+1. 内部処理は非同期、外部APIは同期（`wikidot.util.async_helper.run_coroutine` でラップ。実行中のイベントループの中でも動く）を徹底
 2. `AjaxModuleConnectorClient`のセマフォ設定を確認
 3. 並列実行時は`asyncio.gather`を適切に使用
 
@@ -143,22 +143,7 @@ AbstractUser (基底)
 
 ### 例外階層
 
-```
-WikidotException (基底)
-├── UnexpectedException
-├── SessionCreateException
-├── LoginRequiredException
-├── AjaxModuleConnectorException
-│   ├── AMCHttpStatusCodeException
-│   ├── WikidotStatusCodeException
-│   │   └── FormErrorsException
-│   └── ResponseDataException
-├── NotFoundException
-├── TargetExistsException
-├── TargetErrorException
-├── ForbiddenException
-└── NoElementException
-```
+階層図は上の「3. 例外階層の誤用」にある。
 
 確認項目:
 - [ ] 新しい例外は適切な基底クラスを継承しているか
@@ -168,7 +153,7 @@ WikidotException (基底)
 
 確認項目:
 - [ ] 内部で`asyncio`を適切に使用しているか
-- [ ] 外部APIは同期的（`asyncio.run`でラップ）か
+- [ ] 外部APIは同期的（`run_coroutine` でラップ）か
 - [ ] `AjaxModuleConnectorClient`のセマフォを適切に使用しているか
 
 ### 命名規則
